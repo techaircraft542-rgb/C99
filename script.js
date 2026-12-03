@@ -2,7 +2,7 @@
 document.addEventListener("DOMContentLoaded", () => {
   document.body.classList.remove("no-js");
 
-  const BASE_SIGNUP_URL = "ttps://chaska99.com/?action=joinnow&utm_source=meta&utm_medium=cpc&utm_campaign=bmc";
+  const BASE_SIGNUP_URL = "https://chaska99.com/?action=joinnow&utm_source=meta&utm_medium=cpc&utm_campaign=bmc";
   const TRACKED_PARAMS = [
     "provider",
     "parentProvider",
