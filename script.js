@@ -1,45 +1,8 @@
-// Replicated Arena365 interactions: reveal animations and attribution query forwarding.
+// Replicated Arena365 interactions: reveal animations and fixed signup destination.
 document.addEventListener("DOMContentLoaded", () => {
   document.body.classList.remove("no-js");
 
-  const BASE_SIGNUP_URL = "https://chaska99.com/?action=joinnow&utm_source=meta&utm_medium=cpc&utm_campaign=bmc";
-  const TRACKED_PARAMS = [
-    "provider",
-    "parentProvider",
-    "campaignTag",
-    "utm_source",
-    "utm_medium",
-    "utm_campaign",
-    "utm_content",
-    "click_id",
-    "asc_click",
-    "ref",
-  ];
-  const DEFAULT_PARAMS = {
-    provider: "ryan-dc",
-    utm_source: "ryan-dc",
-    utm_medium: "meta",
-    utm_campaign: "sports-acq",
-  };
-
-  function buildSignupUrl(search) {
-    const incoming = new URLSearchParams(search);
-    const target = new URL(BASE_SIGNUP_URL);
-    const hasTrackedParam = TRACKED_PARAMS.some((key) => incoming.has(key)) || incoming.has("clickid");
-    const fallback = hasTrackedParam ? {} : DEFAULT_PARAMS;
-
-    TRACKED_PARAMS.forEach((key) => {
-      const val = incoming.get(key) || fallback[key];
-      if (val) {
-        target.searchParams.set(key, val);
-      } else if (key === "click_id") {
-        const altClickId = incoming.get("clickid");
-        if (altClickId) target.searchParams.set("click_id", altClickId);
-      }
-    });
-
-    return target.toString();
-  }
+  const SIGNUP_URL = "https://chaska99.com/?action=joinnow&utm_source=meta&utm_medium=cpc&utm_campaign=bmc";
 
   // Scroll-in reveal animation
   const reveals = Array.from(document.querySelectorAll(".reveal"));
@@ -64,12 +27,13 @@ document.addEventListener("DOMContentLoaded", () => {
     reveals.forEach((el) => el.classList.add("is-in"));
   }
 
-  // CTA link attribution & slow-navigation feedback
+  // Keep the signup CTA fixed to the requested URL in the current tab.
   const ctaLink = document.querySelector('[data-cta="hero"]');
   const ctaStatus = document.querySelector(".cta-status");
   if (!ctaLink) return;
 
-  ctaLink.href = buildSignupUrl(window.location.search);
+  ctaLink.href = SIGNUP_URL;
+  ctaLink.target = "_self";
 
   let isNavigating = false;
   let retryTimer = null;
@@ -80,13 +44,15 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    ctaLink.href = buildSignupUrl(window.location.search);
+    // Reassert the exact destination; do not append or forward query parameters.
+    ctaLink.href = SIGNUP_URL;
+    ctaLink.target = "_self";
 
     if (typeof window.fbq === "function") {
       window.fbq("track", "Lead");
     }
     if (typeof window.gtag === "function") {
-      window.gtag("event", "cta_click", { location: "hero", destination: ctaLink.href });
+      window.gtag("event", "cta_click", { location: "hero", destination: SIGNUP_URL });
     }
 
     if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
